@@ -1,0 +1,56 @@
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+
+plugins {
+    id 'java'
+}
+
+group = 'edu.heroes'
+version = '1.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+sourceSets {
+    main.java.srcDirs = ['heroes_student_task/src']
+    test.java.srcDirs = ['tests']
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    compileOnly files('heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+    testImplementation files('heroes_student_task/libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging { events 'passed', 'skipped', 'failed' }
+}
+
+jar {
+    archiveFileName = 'heroes-solution.jar'
+}
+
+tasks.register('stageSolution') {
+    dependsOn tasks.named('jar')
+    def sourceJar = tasks.named('jar').flatMap { it.archiveFile }
+    def destination = layout.projectDirectory.file('heroes-solution.jar')
+    inputs.file(sourceJar)
+    outputs.file(destination)
+    doLast {
+        Files.copy(sourceJar.get().asFile.toPath(), destination.asFile.toPath(),
+                StandardCopyOption.REPLACE_EXISTING)
+    }
+}
